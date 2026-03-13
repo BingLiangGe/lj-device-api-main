@@ -1,0 +1,45 @@
+package com.lj.iot.device.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+
+/**
+ * <p>
+ * 射频设备品牌表
+ * </p>
+ *
+ * @author xm
+ * @since 2022-09-23
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName("ir_brand")
+public class IrBrand implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键,自动生成
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /**
+     * 应用ID，默认为1
+     */
+    private String appId;
+
+    /**
+     * 品牌名称
+     */
+    private String brandName;
+}

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lj.iot.device.mapper.PlatDeviceMapper">
+    <select id="deviceList" resultType="com.lj.iot.feign.device.dto.DeviceDto">
+        SELECT pd.`device_id`,
+        pd.`product_id`,
+        pd.`model_id`,
+        pd.`thing_model`,
+        pd.`status`,
+        d.`secret`,
+        d.`batch_code`,
+        pd.`create_time`
+        FROM plat_device pd
+        LEFT JOIN device d ON d.`id` = pd.`device_id`
+        <if test="dto.deviceId != null and dto.deviceId != '' ">
+            and pd.`device_id`=#{dto.deviceId}
+        </if>
+        <if test="dto.productId != null and dto.productId != '' ">
+            and pd.`product_id`=#{dto.productId}
+        </if>
+        <if test="dto.modelId != null and dto.modelId != '' ">
+            and pd.`model_id`=#{dto.modelId}
+        </if>
+        <if test="dto.status != null and dto.status != '' ">
+            and pd.`status`=#{dto.status}
+        </if>
+        <if test="dto.secret != null and dto.secret != '' ">
+            and d.`secret`=#{dto.secret}
+        </if>
+        <if test="dto.batchCode != null and dto.batchCode != '' ">
+            and d.`batch_code`=#{dto.batchCode}
+        </if>
+        <if test="dto.createTime != null and dto.createTime != '' ">
+            and d.`create_time`=#{dto.createTime}
+        </if>
+        <if test="dto.isSetting != null and dto.isSetting != '' ">
+            and d.`is_setting`=#{dto.isSetting}
+        </if>
+        <if test="dto.settingNumber != null and dto.settingNumber != '' ">
+            and d.`setting_number`=#{dto.settingNumber}
+        </if>
+
+    </select>
+
+    <select id="platDeviceInfo" resultType="com.lj.iot.common.base.vo.PlatDeviceVo">
+        SELECT
+            pd.`device_id`,
+            pd.`master_product_id`  topicDeviceId,
+            pd.`product_id`,
+            pd.`product_type`,
+            d.`secret`,
+            d.`batch_code`,
+            pd.`status`,
+            d.`upload_emqx`,
+            d.`version`,
+            d.`activation_time`,
+            d.`create_time`,
+            d.`update_time`,
+            d.`is_setting`,
+            d.`setting_number`,
+            ac.`callback_url`,
+            pd.`is_third_plat`,
+            pd.`master_device_id`,
+            pd.`is_del`,
+            pd.`hard_ware_version`,
+            pd.`soft_ware_version`,
+            pd.`bind_status`,
+            pd.`app_id`,
+            pd.`signal_type`,
+            pd.`thing_model`,
+            pd.`message_time`,
+            pd.`physical_device_id`,
+            pd.`master_product_id`
+        FROM
+            plat_device pd
+                LEFT JOIN device d
+                          ON d.`id` = pd.`device_id`
+                LEFT JOIN `app_callback_url_rel` ac
+                          ON ac.`platform_code` = pd.`app_id`
+        <where>
+            <if test="dto.appId != null and dto.appId != '' ">
+                pd.`app_id`=#{dto.appId}
+            </if>
+            <if test="dto.deviceId != null and dto.deviceId != '' ">
+                and pd.`device_id`=#{dto.deviceId}
+            </if>
+            <if test="dto.productId != null and dto.productId != '' ">
+                and pd.`product_id`=#{dto.productId}
+            </if>
+            <if test="dto.modelId != null and dto.modelId != '' ">
+                and pd.`model_id`=#{dto.modelId}
+            </if>
+            <if test="dto.status != null and dto.status != '' ">
+                and pd.`status`=#{dto.status}
+            </if>
+            <if test="dto.secret != null and dto.secret != '' ">
+                and d.`secret`=#{dto.secret}
+            </if>
+            <if test="dto.batchCode != null and dto.batchCode != '' ">
+                and d.`batch_code`=#{dto.batchCode}
+            </if>
+            <if test="dto.createTime != null and dto.createTime != '' ">
+                and d.`create_time`=#{dto.createTime}
+            </if>
+            <if test="dto.isSetting != null and dto.isSetting != '' ">
+                and d.`is_setting`=#{dto.isSetting}
+            </if>
+            <if test="dto.settingNumber != null and dto.settingNumber != '' ">
+                and d.`setting_number`=#{dto.settingNumber}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lj.iot.device.mapper.ProductMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.lj.iot.device.entity.Product">
+        <id column="product_id" property="productId"/>
+        <result column="product_code" property="productCode"/>
+        <result column="product_name" property="productName"/>
+        <result column="signal_type" property="signalType"/>
+        <result column="relation_device_type_id" property="relationDeviceTypeId"/>
+        <result column="product_type" property="productType"/>
+        <result column="product_name" property="productName"/>
+        <result column="product_secret" property="productSecret"/>
+        <result column="thing_model" property="thingModel" javaType="com.lj.iot.common.base.dto.ThingModel"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler"/>
+        <result column="images_url" property="imagesUrl"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+
+    <select id="productList" resultType="com.lj.iot.device.entity.Product">
+        SELECT * FROM product WHERE app_id = #{appId}
+    </select>
+
+    <resultMap id="productResultMap" type="com.lj.iot.device.entity.Product">
+        <result property="productId" column="productId"/>
+        <result property="productCode" column="productCode"/>
+        <result property="productName" column="productName"/>
+        <result property="signalType" column="signalType"/>
+        <result property="relationDeviceTypeId" column="relationDeviceTypeId"/>
+        <!--        <result property="productTypeId" column="productTypeId" />-->
+        <!--        <result property="productCategoryId" column="productCategoryId" />-->
+        <!--        <result property="productSecret" column="productSecret" />-->
+        <result property="controlProductId" column="controlProductId"/>
+        <result property="thingModel" column="thing_model" javaType="com.lj.iot.common.base.dto.ThingModel"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler"/>
+        <result property="imagesUrl" column="imagesUrl"/>
+        <!--        <result property="createTime" column="createTime" />-->
+        <!--        <result property="updateTime" column="updateTime" />-->
+        <result property="isAddKey" column="isAddKey"/>
+        <result property="isShowScene" column="isShowScene"/>
+        <!--        <result property="isAppShow" column="isAppShow" />-->
+        <!--        <result property="isHotelShow" column="isHotelShow" />-->
+        <result property="appId" column="appId"/>
+        <result property="sort" column="sort"/>
+        <collection property="configs" ofType="com.lj.iot.device.entity.Product" resultMap="productConfResultMap"/>
+    </resultMap>
+
+    <resultMap id="productConfResultMap" type="com.lj.iot.device.entity.ProductConfig">
+        <id property="id" column="id"/>
+        <result property="platformId" column="platformId"/>
+        <result property="productId" column="productId"/>
+        <result property="createTime" column="confCreateTime"/>
+        <result property="show" column="show"/>
+    </resultMap>
+
+    <select id="getProductListWithPlatConfig" resultMap="productResultMap">
+        SELECT p.product_id              AS productId,
+               pt.product_type           AS productType,
+               p.product_code            AS productCode,
+               p.product_name            AS productName,
+               p.signal_type             AS signalType,
+               p.relation_device_type_id AS relationDeviceTypeId,
+               p.product_type_id         AS productTypeId,
+               p.product_secret          AS productSecret,
+               p.thing_model             AS thingModel,
+               p.images_url              AS imagesUrl,
+               p.create_time             AS createTime,
+               p.update_time             AS updateTime,
+               p.control_product_id      AS controlProductId,
+               p.is_show_scene           AS isShowScene,
+               p.is_add_key              AS isAddKey,
+               p.is_app_show             AS isAppShow,
+               p.is_hotel_show           AS isHotelShow,
+               p.product_category_id     AS productCategoryId,
+               sp.platform_code          AS appId,
+               p.sort,
+               pc.platform_id            AS platformId,
+               pc.product_id             AS productId,
+               pc.create_time            AS confCreateTime,
+               pc.show
+        FROM product p
+                 LEFT JOIN product_type pt ON p.product_type_id = pt.id AND pt.sign_type = 1
+                 LEFT JOIN product_config pc ON p.product_id = pc.product_id
+                 LEFT JOIN system_platform sp ON pc.platform_id = sp.id
+        WHERE sp.platform_code = #{appId}
+        ORDER BY p.sort ASC
+    </select>
+
+    <select id="getByConditions" resultMap="BaseResultMap">
+        SELECT * FROM product
+        <where>
+            <if test="productDto.productCode!=null and productDto.productCode!=''">
+                AND product_code = #{productDto.productCode}
+            </if>
+            <if test="productDto.isAddKey!=null and productDto.isAddKey!=''">
+                AND is_add_key = #{productDto.isAddKey}
+            </if>
+            <if test="productDto.relationDeviceTypeId!=null and productDto.relationDeviceTypeId!=''">
+                AND relation_device_type_id = #{productDto.relationDeviceTypeId}
+            </if>
+            <if test="productDto.isShowScene!=null and productDto.isShowScene!=''">
+                AND is_show_scene = #{productDto.isShowScene}
+            </if>
+            <if test="productDto.productId!=null and productDto.productId!=''">
+                AND product_id = #{productDto.productId}
+            </if>
+            <if test="productDto.productName!=null and productDto.productName!=''">
+                AND product_name = #{productDto.productName}
+            </if>
+            <if test="productDto.signalType!=null and productDto.signalType!=''">
+                AND signal_type = #{productDto.signalType}
+            </if>
+            <if test="productDto.productType != null and productDto.productType!=''">
+                AND product_type=#{productDto.productType}
+            </if>
+            <if test="productDto.controlProductId != null and productDto.controlProductId!=''">
+                AND control_product_id=#{productDto.controlProductId}
+            </if>
+        </where>
+        ORDER BY product_id DESC
+    </select>
+</mapper>

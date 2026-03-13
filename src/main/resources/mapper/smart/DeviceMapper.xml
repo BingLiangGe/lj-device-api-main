@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lj.iot.device.mapper.DeviceMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.lj.iot.device.entity.Device">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="batch_code" property="batchCode"/>
+        <result column="status" property="status"/>
+        <result column="version" property="version"/>
+        <result column="activation_time" property="activationTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="deviceInfo" resultType="com.lj.iot.feign.device.dto.DeviceDto">
+        SELECT d.id as device_id,
+        d.`product_id`,
+        d.`status`,
+        d.`secret`,
+        d.`batch_code`,
+        d.`create_time`,
+        d.upload_emqx,
+        d.activation_time,
+        d.version
+        FROM device d
+        WHERE 1=1
+        <if test="appId != null and appId != ''">
+            and d.`app_id` = #{appId}
+        </if>
+        <if test="deviceId != null  and deviceId != '' ">
+            AND d.`id` = #{deviceId}
+        </if>
+        <if test="secret != null  and secret != '' ">
+            AND d.`secret` = #{secret}
+        </if>
+    </select>
+
+    <select id="deviceBaseInfo" resultType="com.lj.iot.feign.device.dto.DeviceBaseDto">
+        SELECT
+        d.`id` as device_id,
+        d.`product_id`,
+        d.`app_id`,
+        d.`secret`,
+        ac.`callback_url`
+        FROM device d
+        LEFT JOIN `app_callback_url_rel` ac ON ac.`platform_code`=d.`app_id`
+        <where>
+            <if test="dto.deviceId != null and dto.deviceId != '' ">
+                and d.`id`=#{dto.deviceId}
+            </if>
+            <if test="dto.productId != null and dto.productId != '' ">
+                and d.`product_id`=#{dto.productId}
+            </if>
+            <if test="dto.appId != null and dto.appId != '' ">
+                and d.`app_id`=#{dto.appId}
+            </if>
+            <if test="dto.callbackUrl != null and dto.callbackUrl != '' ">
+                and ac.`callback_url`=#{dto.callbackUrl}
+            </if>
+            <if test="dto.secret != null and dto.secret != '' ">
+                and d.`secret`=#{dto.secret}
+            </if>
+        </where>
+    </select>
+</mapper>
